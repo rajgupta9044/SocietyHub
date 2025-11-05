@@ -8,6 +8,7 @@ import {
   Users,
   Wrench,
   Fingerprint,
+  Store,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -26,6 +27,7 @@ import { Logo } from '../icons/logo';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: Home },
+  { href: '/marketplace', label: 'Marketplace', icon: Store },
   { href: '/visitors', label: 'Visitors', icon: Fingerprint, badge: '6' },
   { href: '/maintenance', label: 'Maintenance', icon: Wrench, badge: '3' },
   { href: '/feedback', label: 'Feedback', icon: MessageSquareQuote },
