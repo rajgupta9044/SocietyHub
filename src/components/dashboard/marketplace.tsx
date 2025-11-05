@@ -52,21 +52,25 @@ const initialProductsRaw = [
   },
 ];
 
-const initialProducts = initialProductsRaw.map(p => {
+// A helper function to safely map products to images
+const mapProductsWithImages = (products: typeof initialProductsRaw) => {
+  return products.map(p => {
     const image = PlaceHolderImages.find(img => img.id === p.imageId);
     return {...p, image };
-});
+  });
+};
 
-type Product = (typeof initialProducts)[0];
+type Product = ReturnType<typeof mapProductsWithImages>[0];
 
 export default function Marketplace() {
   const { toast } = useToast();
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>(mapProductsWithImages(initialProductsRaw));
+  const [activeTab, setActiveTab] = useState('buy');
 
   const handleView = (productName: string) => {
     toast({
-      title: 'View Product',
-      description: `Viewing details for ${productName}.`,
+      title: 'Contacting Seller',
+      description: `Opening chat for ${productName}. You can negotiate and arrange payment (UPI/Cash).`,
     });
   };
 
@@ -74,19 +78,21 @@ export default function Marketplace() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const newProduct: Product = {
-      id: (products.length + 1).toString(),
+      id: `prod-${Date.now()}`,
       name: formData.get('itemName') as string,
       price: `₹${formData.get('price') as string}`,
-      image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)], // Placeholder
+      // Use a random placeholder for simplicity
+      image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)],
       seller: 'You',
-      type: 'sell' as 'sell',
-      imageId: '',
+      type: 'sell',
+      imageId: '', // This would be the ID of the uploaded image
     };
     setProducts([newProduct, ...products]);
     toast({
       title: 'Item Listed!',
       description: `${newProduct.name} has been successfully listed for sale.`,
     });
+    setActiveTab('buy');
     (event.target as HTMLFormElement).reset();
   };
 
@@ -94,19 +100,21 @@ export default function Marketplace() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const newProduct: Product = {
-      id: (products.length + 1).toString(),
+      id: `prod-${Date.now()}`,
       name: formData.get('itemName') as string,
       price: 'Exchange',
-      image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)], // Placeholder
+      // Use a random placeholder for simplicity
+      image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)],
       seller: 'You',
-      type: 'exchange' as 'exchange',
-      imageId: '',
+      type: 'exchange',
+      imageId: '', // This would be the ID of the uploaded image
     };
     setProducts([newProduct, ...products]);
     toast({
       title: 'Item Listed for Exchange!',
       description: `${newProduct.name} has been listed for exchange.`,
     });
+    setActiveTab('buy');
     (event.target as HTMLFormElement).reset();
   };
 
@@ -119,7 +127,7 @@ export default function Marketplace() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="buy">
+        <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="buy">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="buy">Buy</TabsTrigger>
             <TabsTrigger value="sell">Sell</TabsTrigger>
@@ -166,20 +174,20 @@ export default function Marketplace() {
                 <CardContent>
                     <form className="space-y-4" onSubmit={handleSellSubmit}>
                         <div className="space-y-2">
-                            <Label htmlFor="itemName">Item Name</Label>
-                            <Input id="itemName" name="itemName" placeholder="e.g., Old bookshelf" required />
+                            <Label htmlFor="sellItemName">Item Name</Label>
+                            <Input id="sellItemName" name="itemName" placeholder="e.g., Old bookshelf" required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="price">Asking Price (₹)</Label>
                             <Input id="price" name="price" type="number" placeholder="e.g., 1500" required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="description">Description</Label>
-                            <Textarea id="description" name="description" placeholder="Provide a brief description of your item." />
+                            <Label htmlFor="sellDescription">Description</Label>
+                            <Textarea id="sellDescription" name="description" placeholder="Provide a brief description of your item." />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="itemImageSell">Item Image</Label>
-                          <Input id="itemImageSell" type="file" className="flex h-12 w-full items-center justify-center rounded-md border-2 border-dashed border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" />
+                          <Input id="itemImageSell" name="itemImageSell" type="file" className="flex h-12 w-full items-center justify-center rounded-md border-2 border-dashed border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" />
                         </div>
                         <Button type="submit" className="w-full bg-primary hover:bg-primary/90">List for Sale</Button>
                     </form>
@@ -208,7 +216,7 @@ export default function Marketplace() {
                         </div>
                          <div className="space-y-2">
                           <Label htmlFor="itemImageExchange">Item Image</Label>
-                          <Input id="itemImageExchange" type="file" className="flex h-12 w-full items-center justify-center rounded-md border-2 border-dashed border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" />
+                          <Input id="itemImageExchange" name="itemImageExchange" type="file" className="flex h-12 w-full items-center justify-center rounded-md border-2 border-dashed border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" />
                         </div>
                         <Button type="submit" className="w-full bg-primary hover:bg-primary/90">List for Exchange</Button>
                     </form>
