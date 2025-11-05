@@ -15,10 +15,6 @@ const SuggestionInputSchema = z.object({
   requestOrComplaint: z
     .string()
     .describe('The resident request or complaint to generate a response for.'),
-  contextInformation: z
-    .string()
-    .optional()
-    .describe('Additional context about the request or complaint.'),
 });
 export type SuggestionInput = z.infer<typeof SuggestionInputSchema>;
 
@@ -37,7 +33,7 @@ const suggestionPrompt = ai.definePrompt({
   name: 'suggestionPrompt',
   input: {schema: SuggestionInputSchema},
   output: {schema: SuggestionOutputSchema},
-  prompt: `You are a helpful assistant for a society manager. Generate a canned response to the following resident request or complaint, using the provided context information if available.\n\nRequest/Complaint: {{{requestOrComplaint}}}\n\nContext Information: {{{contextInformation}}}`,
+  prompt: `You are a helpful assistant for a society manager. Generate a canned response to the following resident request or complaint.\n\nRequest/Complaint: {{{requestOrComplaint}}}`,
 });
 
 const generateSuggestionFlow = ai.defineFlow(

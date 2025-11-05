@@ -31,7 +31,6 @@ import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
   requestOrComplaint: z.string().min(10, 'Please provide more details.'),
-  contextInformation: z.string().optional(),
 });
 
 export default function SuggestionTool() {
@@ -43,7 +42,6 @@ export default function SuggestionTool() {
     resolver: zodResolver(FormSchema),
     defaultValues: {
       requestOrComplaint: '',
-      contextInformation: '',
     },
   });
 
@@ -96,22 +94,6 @@ export default function SuggestionTool() {
                   <FormControl>
                     <Textarea
                       placeholder="e.g., 'The elevator in B-wing has been down for 3 hours.'"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="contextInformation"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Additional Context (Optional)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="e.g., 'Technician has been called. ETA is 2 hours.'"
                       {...field}
                     />
                   </FormControl>
