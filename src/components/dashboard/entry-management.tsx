@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Fingerprint, QrCode, ShieldCheck } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Fingerprint, QrCode, ShieldCheck, Camera } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +30,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type PreApprovedVisitor = {
   visitorName: string;
@@ -61,6 +62,53 @@ export default function EntryManagement() {
 
   // State for Guard View
   const [otpInput, setOtpInput] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (isScanning) {
+      const getCameraPermission = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          console.error('Camera API not supported in this browser');
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Not Supported',
+            description: 'Your browser does not support camera access.',
+          });
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this feature.',
+          });
+        }
+      };
+
+      getCameraPermission();
+
+      return () => {
+        // Stop camera stream when component unmounts or scanning stops
+        if (videoRef.current && videoRef.current.srcObject) {
+          const stream = videoRef.current.srcObject as MediaStream;
+          stream.getTracks().forEach(track => track.stop());
+        }
+      };
+    }
+  }, [isScanning, toast]);
+
 
   const handleGeneratePass = () => {
     if (!visitorName || !purpose) {
@@ -119,7 +167,6 @@ export default function EntryManagement() {
         title: 'OTP Verified!',
         description: `Access approved for ${visitor.visitorName} to visit flat ${visitor.residentFlat}.`,
       });
-      // Here you would typically update the visitor's status, add to logs, etc.
       setOtpInput('');
     } else {
       toast({
@@ -128,6 +175,20 @@ export default function EntryManagement() {
         description: 'The OTP entered is incorrect. Please try again.',
       });
     }
+  };
+
+  const handleScanQr = () => {
+    setIsScanning(true);
+    // In a real application, you would use a library like 'react-qr-reader'
+    // to handle the scanning logic. For this prototype, we simulate it.
+    setTimeout(() => {
+        setIsScanning(false);
+        const randomVisitor = recentEntries[Math.floor(Math.random() * recentEntries.length)];
+        toast({
+            title: "QR Code Scanned",
+            description: `Verified: ${randomVisitor.name} for ${randomVisitor.purpose}. Entry allowed.`,
+        })
+    }, 4000);
   };
 
   return (
@@ -240,16 +301,49 @@ export default function EntryManagement() {
                 )}
             </TabsContent>
              <TabsContent value="guard" className="space-y-4 pt-4">
-                <h3 className="text-md font-semibold">Verify Visitor OTP</h3>
-                <div className="flex items-center gap-4">
-                  <div className="space-y-1 flex-grow">
-                    <Label htmlFor="otpInput">Enter OTP</Label>
-                    <Input id="otpInput" placeholder="Enter 6-digit OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} maxLength={6}/>
-                  </div>
-                  <div className="flex items-end h-full">
-                    <Button className="h-10 bg-primary hover:bg-primary/90" onClick={handleVerifyOtp}>Verify & Allow Entry</Button>
-                  </div>
+                <div className='grid md:grid-cols-2 gap-8'>
+                    <div>
+                        <h3 className="text-md font-semibold">Verify Visitor OTP</h3>
+                        <div className="flex items-center gap-4 mt-2">
+                            <div className="space-y-1 flex-grow">
+                                <Label htmlFor="otpInput">Enter OTP</Label>
+                                <Input id="otpInput" placeholder="Enter 6-digit OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} maxLength={6}/>
+                            </div>
+                            <div className="flex items-end h-full">
+                                <Button className="h-10 bg-primary hover:bg-primary/90" onClick={handleVerifyOtp}>Verify & Allow Entry</Button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 className="text-md font-semibold">Verify Visitor QR Code</h3>
+                        <div className="mt-2">
+                             <Button className="w-full h-10 bg-primary hover:bg-primary/90" onClick={handleScanQr} disabled={isScanning}>
+                                {isScanning ? 'Scanning...' : <><Camera className='mr-2 h-4 w-4' /> Scan QR Pass</>}
+                            </Button>
+                        </div>
+                    </div>
                 </div>
+
+                {isScanning && (
+                <Card className="mt-4">
+                    <CardContent className="p-4">
+                        <div className="aspect-video bg-black rounded-md flex items-center justify-center text-white relative">
+                            <video ref={videoRef} className="w-full h-full object-cover rounded-md" autoPlay muted playsInline />
+                            {hasCameraPermission === false && (
+                                <Alert variant="destructive" className='w-auto m-4'>
+                                    <AlertTitle>Camera Access Required</AlertTitle>
+                                    <AlertDescription>
+                                        Please allow camera access to use this feature.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+                             <div className='absolute w-48 h-48 border-4 border-dashed border-green-400 rounded-lg animate-pulse'></div>
+                        </div>
+                    </CardContent>
+                </Card>
+                )}
+
+
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-md">Pre-approved Visitors List</CardTitle>
