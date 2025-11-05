@@ -9,6 +9,7 @@ import {
   Wrench,
   Fingerprint,
   Store,
+  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -28,6 +29,7 @@ import { Logo } from '../icons/logo';
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/marketplace', label: 'Marketplace', icon: Store },
+  { href: '/exchange', label: 'Exchange', icon: Repeat },
   { href: '/visitors', label: 'Visitors', icon: Fingerprint, badge: '6' },
   { href: '/maintenance', label: 'Maintenance', icon: Wrench, badge: '3' },
   { href: '/feedback', label: 'Feedback', icon: MessageSquareQuote },
