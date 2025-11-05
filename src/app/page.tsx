@@ -47,10 +47,10 @@ const orders = [
   ];
 
 const dueDetails = [
-    { service: 'Plumber', amount: '₹850.00', date: '2023-10-28' },
-    { service: 'Electrician', amount: '₹600.50', date: '2023-10-25' },
-    { service: 'Carpenter', amount: '₹750.00', date: '2023-10-22' },
-    { service: 'Common Area Cleaning', amount: '₹350.00', date: '2023-10-20' },
+    { service: 'Plumber', amount: '₹850.00', date: '2025-10-28' },
+    { service: 'Electrician', amount: '₹600.50', date: '2025-10-25' },
+    { service: 'Carpenter', amount: '₹750.00', date: '2025-10-22' },
+    { service: 'Common Area Cleaning', amount: '₹350.00', date: '2025-10-20' },
 ];
 
 export default function Home() {
