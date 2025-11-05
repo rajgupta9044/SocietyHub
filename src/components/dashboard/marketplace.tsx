@@ -23,35 +23,35 @@ const initialProducts = [
     id: '1',
     name: 'Vintage Bicycle',
     price: '₹2,500',
-    image: PlaceHolderImages.find(p => p.id === 'marketplace-1'),
+    imageId: 'marketplace-1',
     seller: 'A-201',
-    type: 'sell',
+    type: 'sell' as const,
   },
   {
     id: '2',
     name: 'Book Collection',
     price: 'Exchange',
-    image: PlaceHolderImages.find(p => p.id === 'marketplace-2'),
+    imageId: 'marketplace-2',
     seller: 'C-503',
-    type: 'exchange',
+    type: 'exchange' as const,
   },
   {
     id: '3',
     name: 'Comfy Armchair',
     price: '₹4,000',
-    image: PlaceHolderImages.find(p => p.id === 'marketplace-3'),
+    imageId: 'marketplace-3',
     seller: 'B-102',
-    type: 'sell',
+    type: 'sell' as const,
   },
   {
     id: '4',
     name: 'Electric Kettle',
     price: '₹800',
-    image: PlaceHolderImages.find(p => p.id === 'marketplace-4'),
+    imageId: 'marketplace-4',
     seller: 'D-801',
-    type: 'sell',
+    type: 'sell' as const,
   },
-];
+].map(p => ({...p, image: PlaceHolderImages.find(img => img.id === p.imageId)}));
 
 type Product = (typeof initialProducts)[0];
 
@@ -69,13 +69,14 @@ export default function Marketplace() {
   const handleSellSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newProduct = {
+    const newProduct: Product = {
       id: (products.length + 1).toString(),
       name: formData.get('itemName') as string,
       price: `₹${formData.get('price') as string}`,
       image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)], // Placeholder
       seller: 'You',
       type: 'sell' as 'sell',
+      imageId: '',
     };
     setProducts([newProduct, ...products]);
     toast({
@@ -88,13 +89,14 @@ export default function Marketplace() {
   const handleExchangeSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newProduct = {
+    const newProduct: Product = {
       id: (products.length + 1).toString(),
       name: formData.get('itemName') as string,
       price: 'Exchange',
       image: PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)], // Placeholder
       seller: 'You',
       type: 'exchange' as 'exchange',
+      imageId: '',
     };
     setProducts([newProduct, ...products]);
     toast({
@@ -123,7 +125,7 @@ export default function Marketplace() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {products.map((product) => (
                 <Card key={product.id} className="overflow-hidden flex flex-col group">
-                  {product.image && (
+                  {product.image ? (
                     <div className="overflow-hidden">
                       <Image
                         src={product.image.imageUrl}
@@ -133,6 +135,10 @@ export default function Marketplace() {
                         height={300}
                         className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
                       />
+                    </div>
+                  ) : (
+                    <div className="w-full h-32 bg-muted flex items-center justify-center">
+                        <p className="text-xs text-muted-foreground">No image</p>
                     </div>
                   )}
                   <CardHeader className="p-4 flex-grow">
