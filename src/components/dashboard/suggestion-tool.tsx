@@ -78,7 +78,7 @@ export default function SuggestionTool() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Sparkles className="h-6 w-6 text-accent" />
-          <CardTitle className="font-headline">Automated Suggestion Tool</CardTitle>
+          <CardTitle className="font-headline">Suggestions Tool</CardTitle>
         </div>
         <CardDescription>
           Generate canned responses for common resident requests.
