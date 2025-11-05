@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { Fingerprint, QrCode, ShieldCheck, Camera } from 'lucide-react';
+import { Fingerprint, QrCode, ShieldCheck, Camera, KeyRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +37,7 @@ type PreApprovedVisitor = {
   residentFlat: string;
   purpose: string;
   otp: string;
+  qrData: string;
 };
 
 const recentEntries = [
@@ -48,23 +49,23 @@ const recentEntries = [
 
 export default function EntryManagement() {
   const { toast } = useToast();
-  const [visitorName, setVisitorName] = useState('');
-  const [purpose, setPurpose] = useState('');
-  const [qrCodeUrl, setQrCodeUrl] = useState('');
-  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
-
+  
   // State for Resident Pre-approval
-  const [preApprovedVisitorName, setPreApprovedVisitorName] = useState('');
+  const [visitorName, setVisitorName] = useState('');
   const [residentFlat, setResidentFlat] = useState('');
-  const [preApprovedPurpose, setPreApprovedPurpose] = useState('');
-  const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
+  const [purpose, setPurpose] = useState('');
+  const [generatedPass, setGeneratedPass] = useState<PreApprovedVisitor | null>(null);
   const [preApprovedVisitors, setPreApprovedVisitors] = useState<PreApprovedVisitor[]>([]);
+
+  // State for QR Modal
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   // State for Guard View
   const [otpInput, setOtpInput] = useState('');
   const [isScanning, setIsScanning] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [scannedData, setScannedData] = useState<PreApprovedVisitor | null>(null);
 
   useEffect(() => {
     if (isScanning) {
@@ -100,7 +101,6 @@ export default function EntryManagement() {
       getCameraPermission();
 
       return () => {
-        // Stop camera stream when component unmounts or scanning stops
         if (videoRef.current && videoRef.current.srcObject) {
           const stream = videoRef.current.srcObject as MediaStream;
           stream.getTracks().forEach(track => track.stop());
@@ -111,63 +111,53 @@ export default function EntryManagement() {
 
 
   const handleGeneratePass = () => {
-    if (!visitorName || !purpose) {
+    if (!visitorName || !residentFlat || !purpose) {
       toast({
         variant: 'destructive',
         title: 'Missing Information',
-        description: 'Please enter visitor name and purpose.',
+        description: 'Please fill all fields to generate a pass.',
       });
       return;
     }
-    const qrData = JSON.stringify({
-      visitorName,
-      purpose,
-      timestamp: new Date().toISOString(),
-    });
-    const url = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-      qrData
-    )}`;
-    setQrCodeUrl(url);
-    setIsQrModalOpen(true);
-    toast({
-      title: 'QR Pass Generated',
-      description: `Visitor pass for ${visitorName} has been created.`,
-    });
-  };
-
-  const handleGenerateOtp = () => {
-    if (!preApprovedVisitorName || !residentFlat || !preApprovedPurpose) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Information',
-        description: 'Please fill all fields to generate an OTP.',
-      });
-      return;
-    }
-    // In a real app, this would be done on the server.
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    setGeneratedOtp(otp);
-    const newVisitor = {
-      visitorName: preApprovedVisitorName,
+    const passData = {
+      visitorName,
       residentFlat,
-      purpose: preApprovedPurpose,
+      purpose,
       otp,
+      timestamp: new Date().toISOString(),
     };
+    const qrData = JSON.stringify(passData);
+    
+    const newVisitor: PreApprovedVisitor = { ...passData, qrData };
+
+    setGeneratedPass(newVisitor);
     setPreApprovedVisitors([...preApprovedVisitors, newVisitor]);
+    setIsQrModalOpen(true);
+
     toast({
-      title: 'OTP Generated!',
-      description: `Share this OTP with ${preApprovedVisitorName}.`,
+      title: 'Visitor Pass Generated!',
+      description: `Share the QR Code and OTP with ${visitorName}.`,
     });
   };
+  
+  const handleVerifyEntry = () => {
+    if (!scannedData) {
+         toast({
+            variant: 'destructive',
+            title: 'No Scanned Data',
+            description: 'Please scan a QR code first.',
+        });
+        return;
+    }
 
-  const handleVerifyOtp = () => {
-    const visitor = preApprovedVisitors.find(v => v.otp === otpInput);
-    if (visitor) {
+    if (scannedData.otp === otpInput) {
       toast({
-        title: 'OTP Verified!',
-        description: `Access approved for ${visitor.visitorName} to visit flat ${visitor.residentFlat}.`,
+        title: 'Entry Verified!',
+        description: `Access approved for ${scannedData.visitorName} to visit flat ${scannedData.residentFlat}.`,
       });
       setOtpInput('');
+      setScannedData(null);
     } else {
       toast({
         variant: 'destructive',
@@ -177,17 +167,32 @@ export default function EntryManagement() {
     }
   };
 
+
   const handleScanQr = () => {
     setIsScanning(true);
-    // In a real application, you would use a library like 'react-qr-reader'
-    // to handle the scanning logic. For this prototype, we simulate it.
+    setScannedData(null);
+    setOtpInput('');
+    // In a real application, you would use a library to decode the QR.
+    // For this prototype, we'll simulate scanning and finding a pre-approved visitor.
     setTimeout(() => {
         setIsScanning(false);
-        const randomVisitor = recentEntries[Math.floor(Math.random() * recentEntries.length)];
-        toast({
-            title: "QR Code Scanned",
-            description: `Verified: ${randomVisitor.name} for ${randomVisitor.purpose}. Entry allowed.`,
-        })
+        if (preApprovedVisitors.length > 0) {
+            const randomVisitor = preApprovedVisitors[Math.floor(Math.random() * preApprovedVisitors.length)];
+            try {
+                // We're not actually decoding, just finding a valid entry.
+                // In a real app, you would decode the QR from the camera feed.
+                const parsedData = JSON.parse(randomVisitor.qrData);
+                setScannedData(randomVisitor);
+                toast({
+                    title: "QR Code Scanned",
+                    description: `QR for ${parsedData.visitorName} scanned. Please enter OTP to verify.`,
+                })
+            } catch (e) {
+                toast({ variant: 'destructive', title: 'Invalid QR', description: 'Could not read visitor data from QR code.'})
+            }
+        } else {
+             toast({ variant: 'destructive', title: 'No Visitors', description: 'No pre-approved visitors found to scan.'})
+        }
     }, 4000);
   };
 
@@ -201,39 +206,36 @@ export default function EntryManagement() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="visitors">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="visitors">
-                <QrCode className="mr-2 h-4 w-4" />
-                Visitor Access
-              </TabsTrigger>
-              <TabsTrigger value="residents">
+          <Tabs defaultValue="approval">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="approval">
                 <Fingerprint className="mr-2 h-4 w-4" />
-                Resident Pre-approval
+                Visitor Pre-approval
               </TabsTrigger>
               <TabsTrigger value="guard">
                 <ShieldCheck className="mr-2 h-4 w-4" />
                 Guard View
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="visitors" className="space-y-4">
-              <div className="mt-4">
-                <h3 className="text-md font-semibold mb-2">Pre-approve a Visitor (QR Code)</h3>
+            
+            <TabsContent value="approval" className="space-y-4 pt-4">
+                <h3 className="text-md font-semibold">Generate a Secure Visitor Pass (QR + OTP)</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
                     <Label htmlFor="visitorName">Visitor Name</Label>
                     <Input id="visitorName" placeholder="e.g., John Doe" value={visitorName} onChange={(e) => setVisitorName(e.target.value)} />
                   </div>
+                   <div className="space-y-1">
+                    <Label htmlFor="residentFlat">Your Flat No.</Label>
+                    <Input id="residentFlat" placeholder="e.g., A-101" value={residentFlat} onChange={(e) => setResidentFlat(e.target.value)} />
+                  </div>
                   <div className="space-y-1">
                     <Label htmlFor="purpose">Purpose of Visit</Label>
-                    <Input id="purpose" placeholder="e.g., Delivery" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
-                  </div>
-                  <div className="flex items-end">
-                    <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleGeneratePass}>Generate Pass</Button>
+                    <Input id="purpose" placeholder="e.g., Delivery, Guest" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
                   </div>
                 </div>
-              </div>
-              <Card>
+                 <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90" onClick={handleGeneratePass}>Generate Secure Pass</Button>
+                 <Card>
                 <CardHeader className="px-4 py-3">
                   <h3 className="text-md font-semibold">Today's Visitor Log</h3>
                 </CardHeader>
@@ -267,59 +269,29 @@ export default function EntryManagement() {
                 </CardContent>
               </Card>
             </TabsContent>
-            <TabsContent value="residents" className="space-y-4 pt-4">
-                <h3 className="text-md font-semibold">Pre-approve a Visitor (OTP)</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  <div className="space-y-1">
-                    <Label htmlFor="preApprovedVisitorName">Visitor Name</Label>
-                    <Input id="preApprovedVisitorName" placeholder="e.g., Jane Smith" value={preApprovedVisitorName} onChange={(e) => setPreApprovedVisitorName(e.target.value)} />
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="residentFlat">Your Flat No.</Label>
-                    <Input id="residentFlat" placeholder="e.g., A-101" value={residentFlat} onChange={(e) => setResidentFlat(e.target.value)} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="preApprovedPurpose">Purpose of Visit</Label>
-                    <Input id="preApprovedPurpose" placeholder="e.g., Guest" value={preApprovedPurpose} onChange={(e) => setPreApprovedPurpose(e.target.value)} />
-                  </div>
-                </div>
-                 <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90" onClick={handleGenerateOtp}>Generate OTP</Button>
 
-                {generatedOtp && (
-                    <Card className="mt-4 bg-green-50 border-green-200">
-                        <CardHeader>
-                            <CardTitle className="text-lg text-green-800">OTP Generated Successfully!</CardTitle>
-                            <CardDescription>Please share this OTP with your visitor for entry.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-center">
-                                <p className="text-sm text-muted-foreground">One-Time Password</p>
-                                <p className="text-4xl font-bold tracking-widest text-green-700">{generatedOtp}</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-            </TabsContent>
              <TabsContent value="guard" className="space-y-4 pt-4">
-                <div className='grid md:grid-cols-2 gap-8'>
+                <div className='grid gap-8'>
                     <div>
-                        <h3 className="text-md font-semibold">Verify Visitor OTP</h3>
-                        <div className="flex items-center gap-4 mt-2">
-                            <div className="space-y-1 flex-grow">
-                                <Label htmlFor="otpInput">Enter OTP</Label>
-                                <Input id="otpInput" placeholder="Enter 6-digit OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} maxLength={6}/>
-                            </div>
-                            <div className="flex items-end h-full">
-                                <Button className="h-10 bg-primary hover:bg-primary/90" onClick={handleVerifyOtp}>Verify & Allow Entry</Button>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 className="text-md font-semibold">Verify Visitor QR Code</h3>
-                        <div className="mt-2">
-                             <Button className="w-full h-10 bg-primary hover:bg-primary/90" onClick={handleScanQr} disabled={isScanning}>
+                        <h3 className="text-md font-semibold">Verify Visitor Entry</h3>
+                        <div className="flex flex-col md:flex-row items-center gap-4 mt-2">
+                             <Button className="w-full md:w-auto h-10 bg-primary hover:bg-primary/90" onClick={handleScanQr} disabled={isScanning}>
                                 {isScanning ? 'Scanning...' : <><Camera className='mr-2 h-4 w-4' /> Scan QR Pass</>}
                             </Button>
+                            {scannedData && (
+                                <div className="flex-grow w-full flex items-center gap-2">
+                                    <div className="space-y-1 flex-grow">
+                                        <Label htmlFor="otpInput">Enter OTP for {scannedData.visitorName}</Label>
+                                        <Input id="otpInput" placeholder="Enter 6-digit OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} maxLength={6}/>
+                                    </div>
+                                    <div className="flex items-end h-full">
+                                        <Button className="h-10 bg-primary hover:bg-primary/90 mt-auto" onClick={handleVerifyEntry}>
+                                            <KeyRound className="mr-2 h-4 w-4"/>
+                                            Verify
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -382,16 +354,24 @@ export default function EntryManagement() {
         </CardContent>
       </Card>
       <Dialog open={isQrModalOpen} onOpenChange={setIsQrModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Visitor QR Pass</DialogTitle>
+            <DialogTitle>Secure Visitor Pass</DialogTitle>
             <DialogDescription>
-              Scan this QR code at the gate for entry. Valid for one-time use.
+              Share this QR code and the OTP with your visitor. Both are required for entry.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex items-center justify-center p-4">
-            {qrCodeUrl && <Image src={qrCodeUrl} alt="Visitor QR Code" width={250} height={250} />}
-          </div>
+          {generatedPass && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-center p-4 bg-muted/50 rounded-lg">
+                    <Image src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(generatedPass.qrData)}`} alt="Visitor QR Code" width={250} height={250} />
+                </div>
+                 <div className="text-center p-4 rounded-lg border">
+                    <p className="text-sm text-muted-foreground">One-Time Password</p>
+                    <p className="text-4xl font-bold tracking-widest text-primary">{generatedPass.otp}</p>
+                </div>
+              </div>
+          )}
         </DialogContent>
       </Dialog>
     </>
