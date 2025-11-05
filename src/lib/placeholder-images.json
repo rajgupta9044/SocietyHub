@@ -1,28 +1,3 @@
 {
-  "placeholderImages": [
-    {
-      "id": "marketplace-1",
-      "description": "A used bicycle for sale.",
-      "imageUrl": "https://images.unsplash.com/photo-1511994298241-608e28f14fde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiaWN5Y2xlfGVufDB8fHx8MTc2MjI3MDQ2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "bicycle"
-    },
-    {
-      "id": "marketplace-2",
-      "description": "A stack of old books.",
-      "imageUrl": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxib29rc3xlbnwwfHx8fDE3NjIzMzA1MDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "books"
-    },
-    {
-      "id": "marketplace-3",
-      "description": "A vintage armchair.",
-      "imageUrl": "https://images.unsplash.com/photo-1601366533287-5ee4c763ae4e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhcm1jaGFpcnxlbnwwfHx8fDE3NjIzNjcxMDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "armchair"
-    },
-    {
-      "id": "marketplace-4",
-      "description": "An electric kettle.",
-      "imageUrl": "https://images.unsplash.com/photo-1531429962657-7f21d228a9b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8a2V0dGxlfGVufDB8fHx8MTc2MjM2NzEwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "kettle"
-    }
-  ]
+  "placeholderImages": []
 }

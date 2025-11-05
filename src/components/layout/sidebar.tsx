@@ -5,7 +5,6 @@ import {
   MessageSquareQuote,
   Phone,
   Settings,
-  ShoppingCart,
   Users,
   Wrench,
   Fingerprint,
@@ -28,7 +27,6 @@ import { Logo } from '../icons/logo';
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/visitors', label: 'Visitors', icon: Fingerprint, badge: '6' },
-  { href: '/marketplace', label: 'Marketplace', icon: ShoppingCart },
   { href: '/maintenance', label: 'Maintenance', icon: Wrench, badge: '3' },
   { href: '/feedback', label: 'Feedback', icon: MessageSquareQuote },
   { href: '/directory', label: 'Directory', icon: Phone },
