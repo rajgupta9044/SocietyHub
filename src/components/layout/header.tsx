@@ -20,7 +20,7 @@ export function Header() {
           />
         </div>
         <Avatar className="h-9 w-9">
-          <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="User Avatar" />
+          <AvatarImage src="https://avatar.vercel.sh/personal" alt="User Avatar" />
           <AvatarFallback>SH</AvatarFallback>
         </Avatar>
       </div>
