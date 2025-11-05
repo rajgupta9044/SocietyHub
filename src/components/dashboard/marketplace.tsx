@@ -15,10 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload } from 'lucide-react';
 import { useState } from 'react';
 
-const initialProducts = [
+const initialProductsRaw = [
   {
     id: '1',
     name: 'Vintage Bicycle',
@@ -51,7 +50,12 @@ const initialProducts = [
     seller: 'D-801',
     type: 'sell' as const,
   },
-].map(p => ({...p, image: PlaceHolderImages.find(img => img.id === p.imageId)}));
+];
+
+const initialProducts = initialProductsRaw.map(p => {
+    const image = PlaceHolderImages.find(img => img.id === p.imageId);
+    return {...p, image };
+});
 
 type Product = (typeof initialProducts)[0];
 
@@ -187,7 +191,7 @@ export default function Marketplace() {
                 <CardHeader>
                     <CardTitle className="text-lg">Exchange an Item</CardTitle>
                     <CardDescription>List an item you'd like to trade with other residents.</CardDescription>
-                </CardHeader>
+                </Header>
                 <CardContent>
                     <form className="space-y-4" onSubmit={handleExchangeSubmit}>
                         <div className="space-y-2">
