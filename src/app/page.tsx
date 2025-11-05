@@ -1,8 +1,10 @@
+'use client';
+
+import { useState } from 'react';
 import {
   Activity,
   DollarSign,
   Users,
-  Wrench,
   CreditCard,
   Package,
 } from 'lucide-react';
@@ -14,7 +16,14 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 const orders = [
     {
@@ -37,14 +46,23 @@ const orders = [
     },
   ];
 
+const dueDetails = [
+    { service: 'Plumber', amount: '₹850.00', date: '2023-10-28' },
+    { service: 'Electrician', amount: '₹600.50', date: '2023-10-25' },
+    { service: 'Carpenter', amount: '₹750.00', date: '2023-10-22' },
+    { service: 'Common Area Cleaning', amount: '₹350.00', date: '2023-10-20' },
+];
+
 export default function Home() {
+  const [isDuesModalOpen, setIsDuesModalOpen] = useState(false);
+
   return (
     <>
       <AppSidebar />
       <SidebarInset>
         <Header />
         <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">
@@ -59,32 +77,56 @@ export default function Home() {
                     </p>
                 </CardContent>
                 </Card>
-                <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
-                    Maintenance Dues
-                    </CardTitle>
-                    <DollarSign className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold font-headline">₹45,231.89</div>
-                    <p className="text-xs text-muted-foreground">
-                    +180.1% from last month
-                    </p>
-                </CardContent>
-                </Card>
-                <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Open Tickets</CardTitle>
-                    <Wrench className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold font-headline">+12</div>
-                    <p className="text-xs text-muted-foreground">
-                    +19% from last month
-                    </p>
-                </CardContent>
-                </Card>
+                
+                <Dialog open={isDuesModalOpen} onOpenChange={setIsDuesModalOpen}>
+                    <DialogTrigger asChild>
+                        <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">
+                                Maintenance Dues
+                                </CardTitle>
+                                <DollarSign className="h-4 w-4 text-muted-foreground" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold font-headline">₹2,550.50</div>
+                                <p className="text-xs text-muted-foreground">
+                                Click to see breakdown
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Maintenance Dues Breakdown</DialogTitle>
+                            <DialogDescription>
+                                Detailed list of charges for the current billing cycle.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Service</TableHead>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {dueDetails.map(due => (
+                                    <TableRow key={due.service}>
+                                        <TableCell className='font-medium'>{due.service}</TableCell>
+                                        <TableCell>{due.date}</TableCell>
+                                        <TableCell className='text-right'>{due.amount}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                         <div className="text-right pr-4 pt-2">
+                            <p className="text-sm text-muted-foreground">Total Dues</p>
+                            <p className="text-lg font-bold font-headline">₹2,550.50</p>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
                 <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Visitors Today</CardTitle>
@@ -104,7 +146,17 @@ export default function Home() {
                          <Card className="hover:bg-muted/50 transition-colors">
                             <Link href="/marketplace" className='block h-full'>
                                 <CardHeader>
-                                    <CardTitle className='font-headline text-lg'>Marketplace & Exchange</CardTitle>
+                                    <CardTitle className='font-headline text-lg'>Marketplace</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className='text-muted-foreground text-sm'>Order from local vendors within the society.</p>
+                                </CardContent>
+                            </Link>
+                        </Card>
+                         <Card className="hover:bg-muted/50 transition-colors">
+                            <Link href="/exchange" className='block h-full'>
+                                <CardHeader>
+                                    <CardTitle className='font-headline text-lg'>Product Exchange</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className='text-muted-foreground text-sm'>Buy, sell, or exchange items with residents.</p>
