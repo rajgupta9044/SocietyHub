@@ -191,7 +191,7 @@ export default function Marketplace() {
                 <CardHeader>
                     <CardTitle className="text-lg">Exchange an Item</CardTitle>
                     <CardDescription>List an item you'd like to trade with other residents.</CardDescription>
-                </Header>
+                </CardHeader>
                 <CardContent>
                     <form className="space-y-4" onSubmit={handleExchangeSubmit}>
                         <div className="space-y-2">
