@@ -1,4 +1,4 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/automated-suggestion-tool.ts';
+import '@/ai/flows/complaint-response-generator.ts';

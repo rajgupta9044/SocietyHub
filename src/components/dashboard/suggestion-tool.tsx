@@ -24,9 +24,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  generateSuggestion,
-  type SuggestionInput,
-} from '@/ai/flows/automated-suggestion-tool';
+  generateComplaintResponse,
+  type ComplaintResponseInput,
+} from '@/ai/flows/complaint-response-generator';
 import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
@@ -49,14 +49,14 @@ export default function SuggestionTool() {
     setIsLoading(true);
     setSuggestion('');
     try {
-      const result = await generateSuggestion(data as SuggestionInput);
+      const result = await generateComplaintResponse(data as ComplaintResponseInput);
       if (result.suggestedResponse) {
         setSuggestion(result.suggestedResponse);
       } else {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Could not generate a suggestion.',
+          description: 'Could not generate a response.',
         });
       }
     } catch (error) {
@@ -108,7 +108,7 @@ export default function SuggestionTool() {
                   Generating...
                 </>
               ) : (
-                'Generate Suggestion'
+                'Generate Complaint'
               )}
             </Button>
           </form>
