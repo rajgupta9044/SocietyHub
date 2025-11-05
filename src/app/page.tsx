@@ -104,10 +104,10 @@ export default function Home() {
                          <Card className="hover:bg-muted/50 transition-colors">
                             <Link href="/marketplace" className='block h-full'>
                                 <CardHeader>
-                                    <CardTitle className='font-headline text-lg'>Local Marketplace</CardTitle>
+                                    <CardTitle className='font-headline text-lg'>Marketplace & Exchange</CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <p className='text-muted-foreground text-sm'>Browse and order from local vendors.</p>
+                                    <p className='text-muted-foreground text-sm'>Buy, sell, or exchange items with residents.</p>
                                 </CardContent>
                             </Link>
                         </Card>

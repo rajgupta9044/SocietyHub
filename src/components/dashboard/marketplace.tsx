@@ -1,260 +1,241 @@
 'use client';
+
 import { useState } from 'react';
-import { Star, Clock, Tags, ShoppingCart, Plus, Minus } from 'lucide-react';
+import { Camera, DollarSign, MessageSquare, Repeat, Tag } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardFooter
 } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import Image from 'next/image';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
-const shops = [
+const sampleProducts = [
   {
     id: 1,
-    name: 'FreshMart',
-    block: 'A-Block',
-    rating: 4.8,
-    deliveryTime: 20,
-    priceRanking: 1,
-    logo: '/shops/freshmart.png',
-    products: [
-      { id: 101, name: 'Milk', price: 25, image: '/products/milk.png', description: '1L Pouch' },
-      { id: 102, name: 'Bread', price: 40, image: '/products/bread.png', description: 'White Bread' },
-      { id: 103, name: 'Eggs', price: 70, image: '/products/eggs.png', description: 'Dozen' },
-      { id: 104, name: 'Apples', price: 150, image: '/products/apples.png', description: '1kg' },
-    ]
+    name: 'Used Bicycle',
+    type: 'sell',
+    price: '₹2,500',
+    description: 'A well-maintained mountain bike, 2 years old.',
+    seller: 'Arun J.',
+    image: '1',
+    imageHint: 'bicycle',
   },
   {
     id: 2,
-    name: 'Daily Needs',
-    block: 'C-Block',
-    rating: 4.5,
-    deliveryTime: 30,
-    priceRanking: 3,
-    logo: '/shops/dailyneeds.png',
-    products: [
-      { id: 201, name: 'Milk', price: 26, image: '/products/milk.png', description: '1L Pouch' },
-      { id: 202, name: 'Bread', price: 42, image: '/products/bread.png', description: 'White Bread' },
-      { id: 203, name: 'Onions', price: 40, image: '/products/onions.png', description: '1kg' },
-      { id: 204, name: 'Potatoes', price: 30, image: '/products/potatoes.png', description: '1kg' },
-    ]
+    name: 'Classic Novels Collection',
+    type: 'exchange',
+    exchangeFor: 'Comic books or graphic novels',
+    description: 'Collection of 10 classic English novels.',
+    seller: 'Priya S.',
+    image: '2',
+    imageHint: 'books',
   },
   {
     id: 3,
-    name: 'Apna Store',
-    block: 'B-Block',
-    rating: 4.6,
-    deliveryTime: 25,
-    priceRanking: 2,
-    logo: '/shops/apnastore.png',
-     products: [
-      { id: 301, name: 'Milk', price: 25, image: '/products/milk.png', description: '1L Pouch' },
-      { id: 302, name: 'Rice', price: 60, image: '/products/rice.png', description: 'Basmati, 1kg' },
-      { id:303, name: 'Lentils', price: 120, image: '/products/lentils.png', description: 'Toor Dal, 1kg' },
-    ]
+    name: 'Wireless Keyboard',
+    type: 'sell',
+    price: '₹1,200',
+    description: 'Logitech MX Keys, barely used, with original box.',
+    seller: 'Rohan M.',
+    image: '3',
+    imageHint: 'keyboard',
+  },
+  {
+    id: 4,
+    name: 'Indoor Plant',
+    type: 'exchange',
+    exchangeFor: 'A small bookshelf',
+    description: 'Healthy snake plant in a ceramic pot.',
+    seller: 'Sunita K.',
+    image: '4',
+imageHint: 'plant pot',
+  },
+    {
+    id: 5,
+    name: 'Old guitar',
+    type: 'sell',
+    price: '₹3,000',
+    description: 'Acoustic guitar, great for beginners. A few scratches.',
+    seller: 'Amit V.',
+    image: '5',
+    imageHint: 'guitar',
+  },
+  {
+    id: 6,
+    name: 'Board Game: Catan',
+    type: 'exchange',
+    exchangeFor: 'Other board games',
+    description: 'Settlers of Catan, complete set. Played twice.',
+    seller: 'Neha G.',
+    image: '6',
+    imageHint: 'board game',
   },
 ];
 
-type Product = {
-    id: number;
-    name: string;
-    price: number;
-    image: string;
-    description: string;
-};
-  
-type CartItem = Product & { quantity: number };
-
 export default function Marketplace() {
   const { toast } = useToast();
-  const [selectedShop, setSelectedShop] = useState<(typeof shops)[0] | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
 
-  const handleBrowse = (shop: (typeof shops)[0]) => {
-    setSelectedShop(shop);
-    setIsDialogOpen(true);
+  const handleListingSubmit = (type: 'sell' | 'exchange') => {
+    toast({
+      title: 'Listing Submitted!',
+      description: `Your item has been listed for ${type}.`,
+    });
+    // Here you would clear the form state
   };
   
-  const addToCart = (product: Product) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id);
-      if (existingItem) {
-        return prevCart.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prevCart, { ...product, quantity: 1 }];
-    });
-  };
-
-  const removeFromCart = (productId: number) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === productId);
-      if (existingItem && existingItem.quantity > 1) {
-        return prevCart.map((item) =>
-          item.id === productId ? { ...item, quantity: item.quantity - 1 } : item
-        );
-      }
-      return prevCart.filter((item) => item.id !== productId);
-    });
-  };
-
-  const placeOrder = () => {
-    setIsDialogOpen(false);
+  const handleContact = (seller: string) => {
     toast({
-        title: "Order Placed!",
-        description: `Your order from ${selectedShop?.name} has been placed successfully.`
+        title: `Contacting ${seller}`,
+        description: 'A chat window would open here for negotiation.',
     })
-    setCart([]);
   }
 
-  const cartTotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
-
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Local Marketplace</CardTitle>
-          <CardDescription>
-            Support local vendors and get items delivered to your doorstep.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {shops.map((shop) => (
-            <Card key={shop.id} className="flex flex-col">
-              <CardHeader className='pb-2'>
-                <div className='flex items-start justify-between'>
-                    <div>
-                        <CardTitle className="text-xl font-headline">{shop.name}</CardTitle>
-                        <CardDescription>{shop.block}</CardDescription>
-                    </div>
-                     <Image
-                        data-ai-hint="logo"
-                        src={`https://picsum.photos/seed/${shop.id}/40/40`}
-                        alt={`${shop.name} logo`}
-                        width={40}
-                        height={40}
-                        className="rounded-md"
-                    />
-                </div>
-              </CardHeader>
-              <CardContent className="flex-grow space-y-2">
-                <div className="flex justify-between text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1"><Star className="w-4 h-4 text-accent" /> {shop.rating} Reviews</div>
-                    <div className="flex items-center gap-1"><Clock className="w-4 h-4" /> {shop.deliveryTime} min</div>
-                    <div className="flex items-center gap-1"><Tags className="w-4 h-4" /> #{shop.priceRanking} Price Rank</div>
-                </div>
-              </CardContent>
-              <CardFooter>
-                 <Button className="w-full" onClick={() => handleBrowse(shop)}>Browse Products</Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </CardContent>
-      </Card>
-
-      {selectedShop && (
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="sm:max-w-4xl">
-            <DialogHeader>
-                <div className='flex items-center gap-4'>
-                    <Image
-                        data-ai-hint="logo"
-                        src={`https://picsum.photos/seed/${selectedShop.id}/60/60`}
-                        alt={`${selectedShop.name} logo`}
-                        width={60}
-                        height={60}
-                        className="rounded-lg"
-                    />
-                    <div>
-                        <DialogTitle className="text-2xl font-headline">{selectedShop.name}</DialogTitle>
-                        <DialogDescription>Browse and order products.</DialogDescription>
-                    </div>
-                </div>
-            </DialogHeader>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[60vh] overflow-y-auto p-1">
-              {/* Products List */}
-              <div className='space-y-4 pr-4'>
-                <h3 className='font-semibold font-headline'>Available Products</h3>
-                {selectedShop.products.map(product => (
-                    <Card key={product.id} className='flex items-center p-2'>
-                         <Image
-                            data-ai-hint={`${product.name}`}
-                            src={`https://picsum.photos/seed/${product.id}/80/80`}
-                            alt={product.name}
-                            width={80}
-                            height={80}
-                            className="rounded-md mr-4"
-                        />
-                        <div className='flex-grow'>
-                            <h4 className='font-semibold'>{product.name}</h4>
-                            <p className='text-sm text-muted-foreground'>{product.description}</p>
-                            <p className='font-semibold font-headline mt-1'>₹{product.price}</p>
-                        </div>
-                        <Button size="sm" onClick={() => addToCart(product)}>Add</Button>
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-headline">Product Exchange & Marketplace</CardTitle>
+        <CardDescription>
+          Encourage reuse, sustainability, and easy intra-society trade.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="buy">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="buy">
+              <Tag className="mr-2 h-4 w-4" />
+              Buy
+            </TabsTrigger>
+            <TabsTrigger value="sell">
+              <DollarSign className="mr-2 h-4 w-4" />
+              Sell
+            </TabsTrigger>
+            <TabsTrigger value="exchange">
+              <Repeat className="mr-2 h-4 w-4" />
+              Exchange
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="buy" className="mt-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {sampleProducts.map(product => (
+                    <Card key={product.id}>
+                        <CardHeader className='p-0'>
+                             <Image
+                                data-ai-hint={product.imageHint}
+                                src={`https://picsum.photos/seed/${product.image}/600/400`}
+                                alt={product.name}
+                                width={600}
+                                height={400}
+                                className="rounded-t-lg object-cover aspect-[3/2]"
+                            />
+                        </CardHeader>
+                        <CardContent className="pt-4">
+                            <CardTitle className='text-lg font-headline'>{product.name}</CardTitle>
+                             <CardDescription>Listed by {product.seller}</CardDescription>
+                             <p className='text-sm mt-2'>{product.description}</p>
+                             <div className='mt-2 font-semibold'>
+                                {product.type === 'sell' ? (
+                                    <p>{product.price}</p>
+                                ) : (
+                                    <p className='text-sm text-muted-foreground'>Exchange for: {product.exchangeFor}</p>
+                                )}
+                             </div>
+                        </CardContent>
+                        <CardFooter>
+                            <Button className='w-full' onClick={() => handleContact(product.seller)}>
+                                <MessageSquare className='mr-2 h-4 w-4' />
+                                Contact Seller
+                            </Button>
+                        </CardFooter>
                     </Card>
                 ))}
-              </div>
-              {/* Cart View */}
-              <div className='bg-muted/50 rounded-lg p-4 flex flex-col'>
-                <h3 className='font-semibold font-headline mb-4 flex items-center'><ShoppingCart className='w-5 h-5 mr-2'/> Your Cart</h3>
-                {cart.length > 0 ? (
-                    <div className='flex-grow space-y-2 overflow-y-auto'>
-                        {cart.map(item => (
-                            <div key={item.id} className='flex items-center justify-between bg-background p-2 rounded-md'>
-                                <div>
-                                    <p className='font-medium'>{item.name}</p>
-                                    <p className='text-sm text-muted-foreground'>₹{item.price}</p>
-                                </div>
-                                <div className='flex items-center gap-2'>
-                                    <Button variant="outline" size="icon" className='h-6 w-6' onClick={() => removeFromCart(item.id)}><Minus className='h-4 w-4'/></Button>
-                                    <span className='font-bold w-4 text-center'>{item.quantity}</span>
-                                    <Button variant="outline" size="icon" className='h-6 w-6' onClick={() => addToCart(item)}><Plus className='h-4 w-4'/></Button>
-                                </div>
-                            </div>
-                        ))}
+             </div>
+          </TabsContent>
+          <TabsContent value="sell" className="mt-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle className='text-lg font-headline'>Sell Your Item</CardTitle>
+                    <CardDescription>List an unused product for other members to buy.</CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                    <div className='space-y-1'>
+                        <Label htmlFor='sell-item-name'>Item Name</Label>
+                        <Input id='sell-item-name' placeholder='e.g., Old Bicycle' />
                     </div>
-                ) : (
-                    <div className='flex-grow flex items-center justify-center text-muted-foreground'>
-                        <p>Your cart is empty</p>
+                     <div className='space-y-1'>
+                        <Label htmlFor='sell-item-desc'>Description</Label>
+                        <Textarea id='sell-item-desc' placeholder='e.g., Well-maintained, 2 years old...' />
                     </div>
-                )}
-                {cart.length > 0 && (
-                    <div className='mt-4 pt-4 border-t'>
-                        <div className='flex justify-between font-bold text-lg'>
-                            <span>Total</span>
-                            <span>₹{cartTotal}</span>
+                     <div className='space-y-1'>
+                        <Label htmlFor='sell-item-price'>Expected Price</Label>
+                        <Input id='sell-item-price' type='number' placeholder='e.g., 2500' />
+                    </div>
+                     <div className='space-y-1'>
+                        <Label>Upload Photo</Label>
+                        <div className='flex items-center justify-center w-full'>
+                            <Label htmlFor='sell-file-upload' className='flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted'>
+                                <div className='flex flex-col items-center justify-center pt-5 pb-6'>
+                                    <Camera className='w-8 h-8 mb-2 text-muted-foreground'/>
+                                    <p className='mb-2 text-sm text-muted-foreground'>Click to upload</p>
+                                </div>
+                                <Input id='sell-file-upload' type='file' className='hidden'/>
+                            </Label>
                         </div>
-                        <p className='text-xs text-muted-foreground mt-1'>Payment via UPI or Cash on Delivery</p>
                     </div>
-                )}
-              </div>
-            </div>
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline">Close</Button>
-                </DialogClose>
-                <Button onClick={placeOrder} disabled={cart.length === 0}>Place Order</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
-    </>
+                     <p className='text-xs text-muted-foreground pt-2'>Payment can be handled via UPI or Cash-on-Delivery directly between buyer and seller.</p>
+                </CardContent>
+                <CardFooter>
+                    <Button className='w-full' onClick={() => handleListingSubmit('sell')}>List my Item</Button>
+                </CardFooter>
+            </Card>
+          </TabsContent>
+          <TabsContent value="exchange" className="mt-4">
+          <Card>
+                <CardHeader>
+                    <CardTitle className='text-lg font-headline'>Exchange Your Item</CardTitle>
+                    <CardDescription>Trade an item you don't need for something you want.</CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                    <div className='space-y-1'>
+                        <Label htmlFor='exchange-item-name'>Your Item Name</Label>
+                        <Input id='exchange-item-name' placeholder='e.g., Collection of Novels' />
+                    </div>
+                     <div className='space-y-1'>
+                        <Label htmlFor='exchange-item-desc'>Description</Label>
+                        <Textarea id='exchange-item-desc' placeholder='e.g., 10 classic English novels, good condition...' />
+                    </div>
+                     <div className='space-y-1'>
+                        <Label htmlFor='exchange-item-wants'>What you want in exchange</Label>
+                        <Input id='exchange-item-wants' placeholder='e.g., Comic books or graphic novels' />
+                    </div>
+                     <div className='space-y-1'>
+                        <Label>Upload Photo</Label>
+                        <div className='flex items-center justify-center w-full'>
+                            <Label htmlFor='exchange-file-upload' className='flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted'>
+                                <div className='flex flex-col items-center justify-center pt-5 pb-6'>
+                                    <Camera className='w-8 h-8 mb-2 text-muted-foreground'/>
+                                    <p className='mb-2 text-sm text-muted-foreground'>Click to upload</p>
+                                </div>
+                                <Input id='exchange-file-upload' type='file' className='hidden'/>
+                            </Label>
+                        </div>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button className='w-full' onClick={() => handleListingSubmit('exchange')}>Create Exchange Listing</Button>
+                </CardFooter>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
   );
 }
