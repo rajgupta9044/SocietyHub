@@ -27,12 +27,12 @@ import { Logo } from '../icons/logo';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: Home },
-  { href: '#', label: 'Visitors', icon: Fingerprint, badge: '6' },
-  { href: '#', label: 'Marketplace', icon: ShoppingCart },
-  { href: '#', label: 'Maintenance', icon: Wrench, badge: '3' },
-  { href: '#', label: 'Feedback', icon: MessageSquareQuote },
-  { href: '#', label: 'Directory', icon: Phone },
-  { href: '#', label: 'Residents', icon: Users },
+  { href: '/visitors', label: 'Visitors', icon: Fingerprint, badge: '6' },
+  { href: '/marketplace', label: 'Marketplace', icon: ShoppingCart },
+  { href: '/maintenance', label: 'Maintenance', icon: Wrench, badge: '3' },
+  { href: '/feedback', label: 'Feedback', icon: MessageSquareQuote },
+  { href: '/directory', label: 'Directory', icon: Phone },
+  { href: '/residents', label: 'Residents', icon: Users },
 ];
 
 export function AppSidebar() {
@@ -68,10 +68,12 @@ export function AppSidebar() {
       <SidebarFooter>
          <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{ children: 'Settings', side: 'right' }}>
+              <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip={{ children: 'Settings', side: 'right' }}>
+                  <Link href="/settings">
                     <Settings />
                     <span>Settings</span>
-                </SidebarMenuButton>
+                  </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
          </SidebarMenu>
       </SidebarFooter>

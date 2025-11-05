@@ -1,3 +1,4 @@
+'use client';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -10,8 +11,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Feedback() {
+  const { toast } = useToast();
+
+  const handleSubmit = () => {
+    toast({
+      title: 'Feedback Submitted',
+      description: 'Thank you for your feedback! We will get back to you shortly.',
+    });
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -46,7 +57,7 @@ export default function Feedback() {
           <Label htmlFor="message">Message</Label>
           <Textarea id="message" placeholder="Describe your issue or suggestion in detail..." />
         </div>
-        <Button className='w-full bg-primary hover:bg-primary/90'>Submit Ticket</Button>
+        <Button className='w-full bg-primary hover:bg-primary/90' onClick={handleSubmit}>Submit Ticket</Button>
       </CardContent>
     </Card>
   );

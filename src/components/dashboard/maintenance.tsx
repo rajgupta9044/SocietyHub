@@ -1,3 +1,4 @@
+'use client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +17,7 @@ import {
     TableHeader,
     TableRow,
   } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
 
 const requests = [
   { ticket: '#1284', issue: 'Leaky faucet in kitchen', priority: 'High', status: 'In Progress', assigned: 'Ramesh (Plumber)' },
@@ -25,6 +27,14 @@ const requests = [
 ];
 
 export default function Maintenance() {
+    const { toast } = useToast();
+    const handleRaiseRequest = () => {
+        toast({
+            title: "Raise Request",
+            description: "This will open a form to raise a new maintenance request.",
+        });
+    }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -34,7 +44,7 @@ export default function Maintenance() {
             Raise and track maintenance requests.
           </CardDescription>
         </div>
-        <Button size="sm" className="gap-1 bg-primary hover:bg-primary/90">
+        <Button size="sm" className="gap-1 bg-primary hover:bg-primary/90" onClick={handleRaiseRequest}>
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
             Raise Request

@@ -1,3 +1,4 @@
+'use client';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useToast } from '@/hooks/use-toast';
 
 const products = [
   {
@@ -38,6 +40,14 @@ const products = [
 ];
 
 export default function Marketplace() {
+  const { toast } = useToast();
+  const handleView = (productName: string) => {
+    toast({
+      title: 'View Product',
+      description: `Viewing details for ${productName}.`,
+    });
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -66,7 +76,7 @@ export default function Marketplace() {
             </CardHeader>
             <CardFooter className="p-4 flex justify-between items-center">
               <span className="font-bold text-primary font-headline">{product.price}</span>
-              <Button size="sm" variant="outline">View</Button>
+              <Button size="sm" variant="outline" onClick={() => handleView(product.name)}>View</Button>
             </CardFooter>
           </Card>
         ))}
