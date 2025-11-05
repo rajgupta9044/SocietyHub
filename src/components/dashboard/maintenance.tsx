@@ -29,10 +29,10 @@ const requests = [
 ];
 
 const staff = [
-    { name: 'Ramesh Kumar', role: 'Plumber', price: '₹500/hr', phone: '+919876543210', image: 'staff1', imageHint: 'man portrait' },
-    { name: 'Suresh Singh', role: 'Carpenter', price: '₹600/hr', phone: '+919876543211', image: 'staff2', imageHint: 'man portrait' },
-    { name: 'Vinod Sharma', role: 'Electrician', price: '₹550/hr', phone: '+919876543212', image: 'staff3', imageHint: 'man portrait' },
-    { name: 'Prakash Reddy', role: 'Cleaner', price: '₹300/hr', phone: '+919876543213', image: 'staff4', imageHint: 'man portrait' },
+    { name: 'Ramesh Kumar', role: 'Plumber', price: '₹500', phone: '+919876543210', image: 'staff1', imageHint: 'Indian man portrait' },
+    { name: 'Suresh Singh', role: 'Carpenter', price: '₹600', phone: '+919876543211', image: 'staff2', imageHint: 'Indian man portrait' },
+    { name: 'Vinod Sharma', role: 'Electrician', price: '₹550', phone: '+919876543212', image: 'staff3', imageHint: 'Indian man portrait' },
+    { name: 'Prakash Reddy', role: 'Cleaner', price: '₹300', phone: '+919876543213', image: 'staff4', imageHint: 'Indian man portrait' },
 ]
 
 export default function Maintenance() {
