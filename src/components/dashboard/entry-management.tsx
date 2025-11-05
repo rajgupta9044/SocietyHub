@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { Fingerprint, QrCode } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Fingerprint, QrCode, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +31,13 @@ import {
 } from '@/components/ui/dialog';
 import Image from 'next/image';
 
+type PreApprovedVisitor = {
+  visitorName: string;
+  residentFlat: string;
+  purpose: string;
+  otp: string;
+};
+
 const recentEntries = [
   { name: 'Rohan Sharma', entryTime: '10:45 AM', purpose: 'Delivery', status: 'Exited' },
   { name: 'Priya Mehta', entryTime: '11:02 AM', purpose: 'Guest', status: 'Inside' },
@@ -44,6 +51,16 @@ export default function EntryManagement() {
   const [purpose, setPurpose] = useState('');
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+
+  // State for Resident Pre-approval
+  const [preApprovedVisitorName, setPreApprovedVisitorName] = useState('');
+  const [residentFlat, setResidentFlat] = useState('');
+  const [preApprovedPurpose, setPreApprovedPurpose] = useState('');
+  const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
+  const [preApprovedVisitors, setPreApprovedVisitors] = useState<PreApprovedVisitor[]>([]);
+
+  // State for Guard View
+  const [otpInput, setOtpInput] = useState('');
 
   const handleGeneratePass = () => {
     if (!visitorName || !purpose) {
@@ -70,6 +87,49 @@ export default function EntryManagement() {
     });
   };
 
+  const handleGenerateOtp = () => {
+    if (!preApprovedVisitorName || !residentFlat || !preApprovedPurpose) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Information',
+        description: 'Please fill all fields to generate an OTP.',
+      });
+      return;
+    }
+    // In a real app, this would be done on the server.
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    setGeneratedOtp(otp);
+    const newVisitor = {
+      visitorName: preApprovedVisitorName,
+      residentFlat,
+      purpose: preApprovedPurpose,
+      otp,
+    };
+    setPreApprovedVisitors([...preApprovedVisitors, newVisitor]);
+    toast({
+      title: 'OTP Generated!',
+      description: `Share this OTP with ${preApprovedVisitorName}.`,
+    });
+  };
+
+  const handleVerifyOtp = () => {
+    const visitor = preApprovedVisitors.find(v => v.otp === otpInput);
+    if (visitor) {
+      toast({
+        title: 'OTP Verified!',
+        description: `Access approved for ${visitor.visitorName} to visit flat ${visitor.residentFlat}.`,
+      });
+      // Here you would typically update the visitor's status, add to logs, etc.
+      setOtpInput('');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid OTP',
+        description: 'The OTP entered is incorrect. Please try again.',
+      });
+    }
+  };
+
   return (
     <>
       <Card>
@@ -81,19 +141,23 @@ export default function EntryManagement() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="visitors">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="visitors">
                 <QrCode className="mr-2 h-4 w-4" />
                 Visitor Access
               </TabsTrigger>
               <TabsTrigger value="residents">
                 <Fingerprint className="mr-2 h-4 w-4" />
-                Resident Log
+                Resident Pre-approval
+              </TabsTrigger>
+              <TabsTrigger value="guard">
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                Guard View
               </TabsTrigger>
             </TabsList>
             <TabsContent value="visitors" className="space-y-4">
               <div className="mt-4">
-                <h3 className="text-md font-semibold mb-2">Pre-approve a Visitor</h3>
+                <h3 className="text-md font-semibold mb-2">Pre-approve a Visitor (QR Code)</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
                     <Label htmlFor="visitorName">Visitor Name</Label>
@@ -142,10 +206,83 @@ export default function EntryManagement() {
                 </CardContent>
               </Card>
             </TabsContent>
-            <TabsContent value="residents">
-               <div className="flex items-center justify-center h-40 text-muted-foreground">
-                  <p>Resident entry logs will appear here.</p>
-               </div>
+            <TabsContent value="residents" className="space-y-4 pt-4">
+                <h3 className="text-md font-semibold">Pre-approve a Visitor (OTP)</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="preApprovedVisitorName">Visitor Name</Label>
+                    <Input id="preApprovedVisitorName" placeholder="e.g., Jane Smith" value={preApprovedVisitorName} onChange={(e) => setPreApprovedVisitorName(e.target.value)} />
+                  </div>
+                   <div className="space-y-1">
+                    <Label htmlFor="residentFlat">Your Flat No.</Label>
+                    <Input id="residentFlat" placeholder="e.g., A-101" value={residentFlat} onChange={(e) => setResidentFlat(e.target.value)} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="preApprovedPurpose">Purpose of Visit</Label>
+                    <Input id="preApprovedPurpose" placeholder="e.g., Guest" value={preApprovedPurpose} onChange={(e) => setPreApprovedPurpose(e.target.value)} />
+                  </div>
+                </div>
+                 <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90" onClick={handleGenerateOtp}>Generate OTP</Button>
+
+                {generatedOtp && (
+                    <Card className="mt-4 bg-green-50 border-green-200">
+                        <CardHeader>
+                            <CardTitle className="text-lg text-green-800">OTP Generated Successfully!</CardTitle>
+                            <CardDescription>Please share this OTP with your visitor for entry.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-center">
+                                <p className="text-sm text-muted-foreground">One-Time Password</p>
+                                <p className="text-4xl font-bold tracking-widest text-green-700">{generatedOtp}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+            </TabsContent>
+             <TabsContent value="guard" className="space-y-4 pt-4">
+                <h3 className="text-md font-semibold">Verify Visitor OTP</h3>
+                <div className="flex items-center gap-4">
+                  <div className="space-y-1 flex-grow">
+                    <Label htmlFor="otpInput">Enter OTP</Label>
+                    <Input id="otpInput" placeholder="Enter 6-digit OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} maxLength={6}/>
+                  </div>
+                  <div className="flex items-end h-full">
+                    <Button className="h-10 bg-primary hover:bg-primary/90" onClick={handleVerifyOtp}>Verify & Allow Entry</Button>
+                  </div>
+                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-md">Pre-approved Visitors List</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Visitor</TableHead>
+                                    <TableHead>Resident Flat</TableHead>
+                                    <TableHead>Purpose</TableHead>
+                                    <TableHead className='text-right'>OTP</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {preApprovedVisitors.length > 0 ? (
+                                    preApprovedVisitors.map((v, i) => (
+                                        <TableRow key={i}>
+                                            <TableCell>{v.visitorName}</TableCell>
+                                            <TableCell>{v.residentFlat}</TableCell>
+                                            <TableCell>{v.purpose}</TableCell>
+                                            <TableCell className='text-right font-mono'>{v.otp}</TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-center h-24 text-muted-foreground">No pre-approved visitors yet.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
             </TabsContent>
           </Tabs>
         </CardContent>
